@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Chat</title>
+</head>
+<body>
+    <h2>Chat</h2>
+
+    <!-- Campo para o usuário digitar seu nome -->
+    <input type="text" id="nome" placeholder="Seu nome" style="margin-bottom: 10px;">
+
+    <!-- Área onde as mensagens do chat serão exibidas -->
+    <div id="mensagens" style="border: 1px solid #ccc; height: 200px; overflow-y: scroll; margin-bottom: 10px; padding: 5px;"></div>
+
+    <!-- Campo para digitar a mensagem e botão de envio -->
+    <input type="text" id="msg" placeholder="Mensagem" style="width: 200px;">
+    <button onclick="enviar()">Enviar</button>
+
+    <script>
+        // Cria uma conexão WebSocket com o servidor
+        // ws:// indica protocolo WebSocket, localhost:8080 é o endereço do servidor
+        const ws = new WebSocket('ws://localhost:8080');
+
+        // Evento: quando o servidor envia uma mensagem para este cliente
+        ws.onmessage = e => {
+            // Adiciona a mensagem recebida à div de mensagens
+            document.getElementById('mensagens').innerHTML += `<p>${e.data}</p>`;
+            // Rola automaticamente para o final da conversa
+            document.getElementById('mensagens').scrollTop = 9999;
+        };
+
+        // Função para enviar mensagem ao servidor
+        function enviar() {
+            // Pega o nome do usuário (usa 'Anônimo' se estiver vazio)
+            const nome = document.getElementById('nome').value || 'Anônimo';
+            // Pega o texto da mensagem
+            const msg = document.getElementById('msg').value;
+
+            // Verifica se a mensagem não está vazia
+            if (msg.trim()) {
+                // Envia a mensagem formatada para o servidor
+                ws.send(`${nome}: ${msg}`);
+                // Limpa o campo de mensagem após enviar
+                document.getElementById('msg').value = '';
+            }
+        }
+    </script>
+</body>
+</html>
